@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NotebookLMで人材育成を仕組み化するLP</title>
+  <meta name="description" content="社内資料をまとめるだけで、学習ガイド・ロープレ・クイズまで回る。NotebookLMで人材育成を『早く・揃って・定着』させる運用LP。" />
+  
+  <!-- Lucide Icons (軽量アイコンライブラリ) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --bg1:#f0f9ff;
+      --bg2:#fdfbf7;
+      --ink:#0f172a;
+      --muted:#475569;
+      --line:rgba(15,23,42,.08);
+      --card:rgba(255,255,255,.85);
+      --card-hover:rgba(255,255,255,.95);
+      --shadow:0 20px 40px -10px rgba(2,132,199,.15);
+      --accent:#0284c7; /* Sky 600 */
+      --accent-light:#e0f2fe;
+      --accent-dark:#0369a1;
+      --success:#10b981;
+      --radius:16px;
+      --radius2:24px;
+      --max:1080px;
+    }
+    html{scroll-behavior: smooth;}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(800px 600px at 10% 10%, rgba(2,132,199,.12), transparent 60%),
+        radial-gradient(800px 600px at 90% 90%, rgba(16,185,129,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      line-height: 1.6;
+    }
+    a{color:inherit; text-decoration:none; transition: color .2s;}
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 20px 80px;}
+
+    /* Topbar */
+    .topbar{
+      position:sticky; top:0; z-index:100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255,255,255,.75);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar .inner{
+      max-width:var(--max); margin:0 auto; padding:14px 20px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo-icon{
+      width:32px; height:32px; border-radius:10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color:white; display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 4px 12px rgba(2,132,199,.25);
+    }
+    .brand .text h1{margin:0; font-size:15px; font-weight:800; line-height:1.2;}
+    .brand .text p{margin:0; font-size:11px; color:var(--muted);}
+
+    /* Nav - Mobile Scrollable */
+    .nav{
+      display:flex; align-items:center; gap:8px;
+    }
+    @media (max-width: 768px){
+      .nav{
+        position:fixed; top:64px; left:0; right:0;
+        background:rgba(255,255,255,.95);
+        border-bottom:1px solid var(--line);
+        padding:10px 20px;
+        overflow-x:auto; white-space:nowrap;
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: blur(10px);
+      }
+      .nav::-webkit-scrollbar{display:none;}
+    }
+    .nav a{
+      font-size:13px; font-weight:600; color:var(--muted);
+      padding:6px 12px; border-radius:99px;
+    }
+    .nav a:hover{color:var(--accent); background:var(--accent-light);}
+
+    /* Buttons */
+    .cta-group{display:flex; gap:10px;}
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      border:none; cursor:pointer;
+      padding:10px 18px; border-radius:99px;
+      background: var(--ink);
+      color:#fff; font-weight:700; font-size:13px;
+      transition: all .2s ease;
+      box-shadow: 0 4px 12px rgba(15,23,42,.15);
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow: 0 8px 16px rgba(15,23,42,.2);}
+    .btn.primary{background: linear-gradient(135deg, var(--accent), var(--accent-dark)); box-shadow: 0 4px 14px rgba(2,132,199,.3);}
+    .btn.sub{background:white; color:var(--ink); border:1px solid var(--line); box-shadow:none;}
+    .btn.sub:hover{background:#f8fafc; border-color:var(--muted);}
+
+    /* Hero */
+    .hero{
+      padding:40px 0 20px;
+      display:grid; gap:24px;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items:start;
+    }
+    @media (max-width: 900px){ .hero{grid-template-columns:1fr;} }
+
+    .main-card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      padding:32px;
+      box-shadow: var(--shadow);
+    }
+    .hero h2{
+      margin:0 0 16px;
+      font-size:clamp(24px, 4vw, 34px);
+      line-height:1.3;
+      letter-spacing:-0.02em;
+      background: linear-gradient(to right, var(--ink), var(--accent-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero .lead{font-size:15px; color:var(--muted); line-height:1.8; margin-bottom:24px;}
+    
+    .points{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;}
+    .point-pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 12px; border-radius:99px;
+      background: var(--accent-light); color:var(--accent-dark);
+      font-size:12px; font-weight:700;
+    }
+
+    /* Mockup / Stats in Hero */
+    .hero-visual{
+      display:grid; gap:12px;
+    }
+    .stat-box{
+      background:rgba(255,255,255,.6); border:1px solid var(--line);
+      border-radius:var(--radius); padding:16px;
+      display:flex; align-items:center; gap:16px;
+    }
+    .stat-icon{
+      width:40px; height:40px; border-radius:12px;
+      background:white; color:var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 4px 8px rgba(0,0,0,.05);
+    }
+
+    /* Problems (Right Card) */
+    .problem-card{
+      background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(255,255,255,.5));
+      border:1px solid var(--line); border-radius:var(--radius2);
+      padding:24px;
+    }
+    .check-list{display:grid; gap:12px; margin-top:16px;}
+    .check-item{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px; background:white;
+      border-radius:12px; border:1px solid var(--line);
+    }
+    .check-icon{color:var(--muted); min-width:20px;}
+
+    /* Sections */
+    .section{margin-top:40px;}
+    .sec-head{text-align:center; margin-bottom:24px;}
+    .sec-head h3{font-size:22px; margin:0; font-weight:800;}
+    .sec-head p{color:var(--muted); font-size:14px; margin-top:8px;}
+
+    /* Benefits Grid */
+    .grid3{
+      display:grid; gap:16px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 768px){ .grid3{grid-template-columns:1fr;} }
+    
+    .feat-card{
+      background:white; border:1px solid var(--line);
+      border-radius:var(--radius); padding:20px;
+      transition: transform .2s;
+    }
+    .feat-card:hover{transform:translateY(-2px); box-shadow:var(--shadow);}
+    .feat-icon{
+      width:36px; height:36px; border-radius:10px;
+      background:var(--accent-light); color:var(--accent-dark);
+      display:flex; align-items:center; justify-content:center; margin-bottom:12px;
+    }
+    .feat-title{font-weight:800; font-size:15px; margin-bottom:6px;}
+    .feat-desc{font-size:13px; color:var(--muted); line-height:1.6;}
+
+    /* Steps */
+    .step-list{
+      display:grid; gap:16px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    .step-item{
+      background:rgba(255,255,255,.8); border:1px solid var(--line);
+      border-radius:var(--radius); padding:20px;
+      position:relative; overflow:hidden;
+    }
+    .step-num{
+      position:absolute; top:-10px; right:-10px;
+      font-size:60px; font-weight:900; color:var(--line);
+      opacity:0.4; pointer-events:none;
+    }
+    .step-head{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+    .step-badge{
+      background:var(--ink); color:white; font-size:11px; font-weight:700;
+      padding:2px 8px; border-radius:6px;
+    }
+
+    /* Prompts (Terminal Style) */
+    .prompt-container{
+      display:grid; gap:20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .prompt-box{
+      background:white; border:1px solid var(--line);
+      border-radius:var(--radius); overflow:hidden;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,.05);
+      display:flex; flex-direction:column;
+    }
+    .prompt-head{
+      background:#f1f5f9; padding:10px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .prompt-label{font-size:12px; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:6px;}
+    .copy-btn{
+      font-size:11px; padding:4px 10px; border-radius:6px;
+      background:white; border:1px solid var(--line);
+      cursor:pointer; color:var(--accent-dark); font-weight:600;
+      display:flex; align-items:center; gap:4px;
+      transition:all .1s;
+    }
+    .copy-btn:active{transform:scale(0.96);}
+    
+    .prompt-body{
+      padding:16px; font-family: 'Menlo', 'Monaco', monospace;
+      font-size:12.5px; line-height:1.7; color:var(--ink);
+      background:#f8fafc; flex-grow:1;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* FAQ */
+    .faq details{
+      background:white; border:1px solid var(--line);
+      border-radius:12px; margin-bottom:10px; padding:14px;
+      transition: background .2s;
+    }
+    .faq details[open]{background:#fdfdfd;}
+    .faq summary{font-weight:700; cursor:pointer; font-size:14px; list-style:none; display:flex; align-items:center; gap:8px;}
+    .faq summary::-webkit-details-marker { display:none; }
+    .faq summary::before{
+      content:''; display:inline-block; width:0; height:0; 
+      border-left:5px solid transparent; border-right:5px solid transparent; 
+      border-top:6px solid var(--muted); transform:rotate(-90deg); margin-right:4px;
+      transition: transform .2s;
+    }
+    .faq details[open] summary::before{transform:rotate(0);}
+    .faq p{margin:10px 0 0; padding-left:22px; font-size:13px; color:var(--muted);}
+
+    /* Contact & Footer */
+    .contact-card{
+      background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+      border:1px solid rgba(2,132,199,.2);
+      border-radius:var(--radius2); padding:30px;
+      text-align:center;
+    }
+    .contact-card h3{margin:0 0 10px; font-size:18px;}
+    
+    .footer{text-align:center; font-size:11px; color:var(--muted); margin-top:40px; padding-top:20px; border-top:1px solid var(--line);}
+
+    /* Toast */
+    .toast{
+      position: fixed; top: 20px; left: 50%; transform: translate(-50%, -20px);
+      background: var(--ink); color: white; padding: 10px 20px;
+      border-radius: 99px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .3s ease;
+      display:flex; align-items:center; gap:8px; z-index:1000;
+    }
+    .toast.show{opacity:1; transform: translate(-50%, 0);}
+
+    /* Utility */
+    .icon-sm{width:16px; height:16px;}
+    .text-center{text-align:center;}
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo-icon">
+          <i data-lucide="book-open" width="18"></i>
+        </div>
+        <div class="text">
+          <h1>NotebookLM 人材育成運用</h1>
+          <p>社内資料から学習サイクルを作る</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#benefits">メリット</a>
+        <a href="#howto">手順</a>
+        <a href="#prompts">プロンプト</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="cta-group">
+        <a class="btn primary" href="#contact">相談する</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="hero" id="top">
+      <div class="main-card">
+        <div class="points">
+          <div class="point-pill"><i data-lucide="clock" width="12"></i> 時短</div>
+          <div class="point-pill"><i data-lucide="target" width="12"></i> 品質の統一</div>
+          <div class="point-pill"><i data-lucide="repeat" width="12"></i> 定着</div>
+        </div>
+        <h2>NotebookLMで、<br>人材育成が「早く・揃って・定着」する<span style="display:inline-block">運用へ。</span></h2>
+        <p class="lead">
+          社内資料をアップロードするだけ。学習ガイド、ロープレ台本、確認クイズまでを一貫生成。<br>
+          「教える時間がない」「人によって教え方が違う」を技術で解決します。
+        </p>
+        
+        <div class="cta-group">
+          <a class="btn primary" href="#prompts">
+            <i data-lucide="copy" width="16"></i> 指示をコピーして試す
+          </a>
+          <a class="btn sub" href="#howto">手順を見る</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="problem-card">
+          <h3 style="margin:0; font-size:15px; display:flex; align-items:center; gap:8px;">
+            <i data-lucide="frown" width="18" color="#ef4444"></i> こんな悩み、ありませんか？
+          </h3>
+          <div class="check-list">
+            <div class="check-item">
+              <div class="check-icon"><i data-lucide="message-circle-question" width="18"></i></div>
+              <div style="font-size:12px;">
+                <strong>同じ質問が繰り返される</strong>
+                <div style="color:var(--muted); margin-top:2px;">先輩の作業時間が中断され続ける</div>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon"><i data-lucide="file-search" width="18"></i></div>
+              <div style="font-size:12px;">
+                <strong>マニュアルが読まれない</strong>
+                <div style="color:var(--muted); margin-top:2px;">情報が散在して新人が迷子になる</div>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon"><i data-lucide="user-x" width="18"></i></div>
+              <div style="font-size:12px;">
+                <strong>教え方が属人化する</strong>
+                <div style="color:var(--muted); margin-top:2px;">先輩によって言うことが違う</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-icon"><i data-lucide="zap" width="20"></i></div>
+          <div>
+            <div style="font-size:11px; color:var(--muted);">まずはここから</div>
+            <div style="font-weight:700; font-size:14px;">資料10個 → ノート1冊作成</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benefits">
+      <div class="sec-head">
+        <h3>導入すると何が変わる？</h3>
+        <p>人材育成を「イベント」から「自走する仕組み」に変えます。</p>
+      </div>
+
+      <div class="grid3">
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="hourglass" width="20"></i></div>
+          <div class="feat-title">教える時間を大幅削減</div>
+          <div class="feat-desc">
+            新人はまずノートで自己解決。先輩は「答え」ではなく「考え方」を教えることに集中できます。
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="scale" width="20"></i></div>
+          <div class="feat-title">教育の質がブレない</div>
+          <div class="feat-desc">
+            「このノートに入れた資料」が唯一の正解。先輩の記憶ではなく、最新のドキュメントを正とします。
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><i data-lucide="brain-circuit" width="20"></i></div>
+          <div class="feat-title">定着スピードが向上</div>
+          <div class="feat-desc">
+            ガイドで全体像把握 → ロープレで出力 → クイズで確認。このサイクルを回すだけで定着率が変わります。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="howto">
+      <div class="sec-head">
+        <h3>運用ステップ</h3>
+        <p>まずは小さく、「新人用ノート1冊」から始めましょう。</p>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-head">
+            <span class="step-badge">準備</span>
+            <strong>教材を集める</strong>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:0;">
+            マニュアル、規定、FAQ、成功事例など10〜20個のPDF/Docを用意。<br>※個人情報は必ず削除してください。
+          </p>
+        </div>
+        
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-head">
+            <span class="step-badge">入力</span>
+            <strong>NotebookLMへ投入</strong>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:0;">
+            新規ノートを作成し、ソースを一括アップロード。<br>これで専属のAIメンターが誕生します。
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-head">
+            <span class="step-badge">出力</span>
+            <strong>ガイド・ロープレ作成</strong>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:0;">
+            下のプロンプトをコピペして、学習ガイドとロープレ台本を出力。<br>新人に渡して自習を開始させます。
+          </p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-head">
+            <span class="step-badge">定着</span>
+            <strong>週1回のクイズ運用</strong>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:0;">
+            理解度チェック用のクイズも作成。弱点を可視化し、足りない情報はノートに追記してアップデートします。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="prompts">
+      <div class="sec-head">
+        <h3>そのまま使える指示（プロンプト）</h3>
+        <p>チャット欄に貼り付けるだけでOK。右上のボタンでコピーできます。</p>
+      </div>
+
+      <div class="prompt-container">
+        <!-- Prompt 1 -->
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <div class="prompt-label"><i data-lucide="book" width="14"></i> 学習ガイド作成</div>
+            <button class="copy-btn" data-copy="p1">
+              <i data-lucide="clipboard" width="12"></i> コピー
+            </button>
+          </div>
+          <div class="prompt-body" id="p1">このノートの資料だけを根拠に、新人向け学習ガイドを作ってください。
+構成案：
+1. 全体像の要約（7行以内）
+2. 重要用語10選（意味＋現場での使用例）
+3. よくあるミス3選（原因と防止策）
+4. 理解度確認クイズ5問</div>
+        </div>
+
+        <!-- Prompt 2 -->
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <div class="prompt-label"><i data-lucide="mic" width="14"></i> ロープレ台本</div>
+            <button class="copy-btn" data-copy="p2">
+              <i data-lucide="clipboard" width="12"></i> コピー
+            </button>
+          </div>
+          <div class="prompt-body" id="p2">このノートの資料を基に、以下のロープレ台本を3パターン作成してください。
+場面：【電話対応（確認依頼）】
+条件：
+- 各パターンに「良い例」と「悪い例」をつける
+- 合格基準（チェックポイント）を明記
+- 言い淀みやすい箇所への「言い換え例」も提案</div>
+        </div>
+
+        <!-- Prompt 3 -->
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <div class="prompt-label"><i data-lucide="help-circle" width="14"></i> FAQ・弱点補強</div>
+            <button class="copy-btn" data-copy="p3">
+              <i data-lucide="clipboard" width="12"></i> コピー
+            </button>
+          </div>
+          <div class="prompt-body" id="p3">新人がつまずきやすいと想定される質問を10個挙げ、このノートの範囲で回答を作成してください。
+形式：
+- Q: 質問内容
+- A: 簡潔な回答
+- 参照: 確認すべき資料名
+- ポイント: 間違いやすい注意点</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="sec-head">
+        <h3>よくある質問</h3>
+      </div>
+      <div class="faq" style="max-width:800px; margin:0 auto;">
+        <details>
+          <summary>ソース（教材）の上限はありますか？</summary>
+          <p>NotebookLMの仕様上、1ノートあたり最大50ソースまで追加可能です。ただし、最初は情報の重複を防ぐため、精査した10〜20個から始めるのがおすすめです。</p>
+        </details>
+        <details>
+          <summary>セキュリティや個人情報の扱いは？</summary>
+          <p>NotebookLMに入力したデータは、AIの学習には使用されませんが、企業コンプライアンスに基づき、個人名や顧客データなどの機微情報は必ずマスキング（黒塗り/削除）してからアップロードしてください。</p>
+        </details>
+        <details>
+          <summary>運用が定着するか不安です</summary>
+          <p>「月1回のメンテナンス日」を決めるのがコツです。新人の質問傾向を見て、足りなかった資料を1つ追加するだけでも精度が上がり、システムが育っていく実感が湧きます。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top:60px;">
+      <div class="contact-card" id="contact">
+        <h3>導入・運用設計のご相談</h3>
+        <p style="font-size:14px; color:var(--muted); margin-bottom:24px;">
+          「自社の場合はどの資料を入れるべき？」「初期設定だけ手伝ってほしい」<br>
+          そんなご相談も承っています。まずは現状の育成課題をお聞かせください。
+        </p>
+        
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <a href="#" class="btn primary" onclick="alert('デモ用リンクです：お問い合わせフォームへ遷移します')">
+            <i data-lucide="mail" width="16"></i> 相談フォームへ
+          </a>
+          <a href="#top" class="btn sub">ページトップへ戻る</a>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>© 2024 NotebookLM Training Optimization. This is a template LP.</p>
+        <p>文言、対象職種、CTA導線は自由にカスタマイズ可能です。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">
+    <i data-lucide="check-circle" width="16"></i> コピーしました
+  </div>
+
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Copy Functionality
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(msg){
+      // Update text node inside toast (keeping the icon)
+      toast.lastChild.textContent = " " + msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> toast.classList.remove("show"), 2000);
+    }
+
+    async function copyText(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const text = el.textContent;
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("コピーしました！");
+      }catch(e){
+        // Fallback for older browsers
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("コピーしました！");
+      }
+    }
+
+    document.querySelectorAll(".copy-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = btn.getAttribute("data-copy");
+        copyText(id);
+      });
+    });
+  </script>
+</body>
+</html>
